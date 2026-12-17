@@ -1069,8 +1069,13 @@
     },
     {
       "icon": "✅",
-      "category": "DEBT PAYDOWN RECOMMENDATION",
-      "message": "Improvement: no payroll falls in the window (next is 12/25). $39,188.21 cash plus the $992.00 transferred from Restoration is $40,180.21, vs. $32,884.60 obligations (LOC 3705 payoff $14,510.97, Friday AP $7,848.63, biz expenses $525.00, $10K reserve) = $7,295.61 available. Recommended: after the LOC payoff, apply $7,295.61 to Cap One Construction (24.49% APR), leaving $6,414.47 on the card, which the 12/20 collections can reduce. Restoration: the last payroll is already out and the next is outside the window, so about $17,791.85 is held for it. $62,024.60 cash, less the $992.00 moved to Improvement, is $61,032.60, vs. $36,370.55 obligations (Friday AP $6,378.80, biz expenses $199.90, $12K reserve, payroll hold $17,791.85) = $24,662.05 available. Recommended: apply $24,662.05 to Cap One Restoration (24.49% APR) against its $30,127.28 balance, leaving $5,465.23 on the card. LOC 5064 ($22,404.32, 8.75%) can wait for the next collections."
+      "category": "DEBT PAYDOWN — IMPROVEMENT",
+      "message": "LOC 3705 is not being renewed and is being paid off today ($14,510.97). No payroll falls in the window (next is 12/25). Cash is $39,188.21 plus the $992.00 transferred from Restoration, or $40,180.21. Obligations are $32,884.60: the LOC payoff $14,510.97, Friday AP $7,848.63, biz expenses $525.00 and the $10K reserve. That leaves $7,295.61 available. Recommended: after the LOC payoff, apply $7,295.61 to Cap One Construction (24.49% APR), leaving $6,414.47 on the card, which the 12/20 collections can reduce."
+    },
+    {
+      "icon": "✅",
+      "category": "DEBT PAYDOWN — RESTORATION",
+      "message": "The last payroll is already out and the next is outside the window, so about $17,791.85 is held for it. Cash is $62,024.60, or $61,032.60 after the $992.00 moved to Improvement. Obligations are $36,370.55: Friday AP $6,378.80, biz expenses $199.90, the $12K reserve and the payroll hold $17,791.85. That leaves $24,662.05 available. Recommended: apply $24,662.05 to Cap One Restoration (24.49% APR) against its $30,127.28 balance, leaving $5,465.23 on the card. Restoration's LOC 5064 ($22,404.32, 8.75%) is a separate line and is not being paid off, so it can wait for the next collections."
     }
   ]
 }
