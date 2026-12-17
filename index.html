@@ -1624,6 +1624,9 @@ async function loadCashFlow() {
 }
 
 // ── DEBT PAYDOWN RECOMMENDATION ───────────────────────────────────────────
+// Credit lines that must be paid off first (not being renewed). Remove the name once it is paid off / no longer needed.
+const PAYOFF_FIRST = ['LOC 3705'];
+
 function buildDebtRecommendation(snap) {
   const el = document.getElementById('debt-rec-body');
   if (!el) return;
@@ -1699,7 +1702,9 @@ function buildDebtRecommendation(snap) {
       </div>
       <div style="font-size:10px;color:var(--text-3);margin-bottom:10px;">${obligationDetail(payroll, fridayAP, weekAP, biz, reserve)}</div>`;
 
-    const activeDebts = debts.filter(d => d.balance > 0);
+    // Lines flagged in PAYOFF_FIRST are paid ahead of the usual APR order (e.g. a LOC the bank is not renewing)
+    const activeDebts = debts.filter(d => d.balance > 0)
+      .sort((x, y) => (PAYOFF_FIRST.includes(y.name) ? 1 : 0) - (PAYOFF_FIRST.includes(x.name) ? 1 : 0));
     if (activeDebts.length === 0) {
       block += `<div style="font-size:12px;color:var(--success);padding:6px 0;">✅ No debt in this division.</div>`;
     } else if (available <= 500) {
@@ -1731,7 +1736,7 @@ function buildDebtRecommendation(snap) {
           ? `<span style="font-size:10px;background:#2D6A4F;color:white;padding:2px 6px;border-radius:10px;margin-left:6px;">FULL PAYOFF</span>`
           : `<span style="font-size:10px;background:#92580A;color:white;padding:2px 6px;border-radius:10px;margin-left:6px;">PARTIAL</span>`;
         block += `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-2);border-radius:7px;border:1px solid var(--border);">
-          <div><span style="font-size:12px;font-weight:600;color:var(--text-1);">${i+1}. ${p.name}</span>${badge}
+          <div><span style="font-size:12px;font-weight:600;color:var(--text-1);">${i+1}. ${p.name}</span>${badge}${PAYOFF_FIRST.includes(p.name) ? `<span style="font-size:10px;color:var(--text-3);margin-left:6px;">line not being renewed</span>` : ''}
           <div style="font-size:11px;color:var(--text-3);margin-top:2px;">${p.rate} · Balance: ${fmt(p.balance)}</div></div>
           <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--success);">Pay ${fmt(p.pay)}</div>
         </div>`;
