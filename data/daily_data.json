@@ -10,7 +10,7 @@
       "cap_one_cc": 13710.08,
       "loc_3705": 0,
       "accounts_payable": 49032.85,
-      "net_total": 15311.890000000009
+      "net_total": 15341.889999999985
     },
     "restoration": {
       "qb_bank_balance": 10571.43,
@@ -21,7 +21,7 @@
       "loc_5064": 22260.92,
       "cap_one_cc": 32238.79,
       "accounts_payable": 18657.55,
-      "net_total": 68979.73999999999
+      "net_total": 70657.92000000003
     },
     "combined": {
       "total_cash_in_bank": 83757.2,
