@@ -903,9 +903,10 @@ async function loadOverview() {
   });
 
   // Credit utilization
+  // LOC 3705 was paid off and closed on 12/17/2026 — only shown on dates when it still carried a balance.
   const limits = {
     'Cap One – Construction': { used: snap.cap_one_construction, limit: 45000 },
-    'LOC 3705':               { used: snap.loc_3705,             limit: 100000 },
+    ...(snap.loc_3705 > 0 ? { 'LOC 3705': { used: snap.loc_3705, limit: 100000 } } : {}),
     'LOC 5064':               { used: snap.loc_5064,             limit: 75000 },
     'Cap One – Restoration':  { used: snap.cap_one_restoration,  limit: 38000 },
   };
@@ -973,7 +974,7 @@ async function loadCash() {
     ['Total Cash in Bank',     snap.impr_cash, true],
     ['Accounts Receivable',    snap.impr_ar],
     ['Cap One (Limit $45K)',   snap.cap_one_construction],
-    ['LOC 3705 (Limit $100K)', snap.loc_3705],
+    ...(snap.loc_3705 > 0 ? [['LOC 3705 (Limit $100K)', snap.loc_3705]] : []),
     ['Accounts Payable',       snap.impr_ap],
     ['Net Total',              snap.impr_net, true],
   ]);
@@ -1483,6 +1484,10 @@ const PAYROLL_SCHEDULES = [
   { label:'Restoration Payroll', lastPaid:'2026-05-22', division:'restoration',  estAmount:15500.00 },
 ];
 
+// Payrolls already paid / out of the bank balances ('division|date') — skipped so they aren't counted as upcoming obligations.
+// Add an entry when a payroll goes out ahead of its pay date; old entries can be left or removed.
+const PAID_PAYROLLS = ['restoration|2026-12-18'];
+
 function getUpcomingPayrolls(withinDays) {
   const today  = new Date(); today.setHours(0,0,0,0);
   const cutoff = new Date(today); cutoff.setDate(cutoff.getDate() + withinDays);
@@ -1491,7 +1496,7 @@ function getUpcomingPayrolls(withinDays) {
     let next = new Date(p.lastPaid+'T00:00:00');
     next.setDate(next.getDate()+14);
     while (next <= cutoff) {
-      if (next >= today) upcoming.push({ label:p.label, division:p.division, date:next.toISOString().slice(0,10), days:Math.round((next-today)/86400000), estAmount:p.estAmount });
+      if (next >= today && !PAID_PAYROLLS.includes(p.division+'|'+next.toISOString().slice(0,10))) upcoming.push({ label:p.label, division:p.division, date:next.toISOString().slice(0,10), days:Math.round((next-today)/86400000), estAmount:p.estAmount });
       next = new Date(next); next.setDate(next.getDate()+14);
     }
   }
