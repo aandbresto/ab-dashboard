@@ -268,7 +268,7 @@ textarea.cm-box { font: inherit; font-size: 12px; line-height: 1.35; width: 100%
       </div>
       <div class="card section-gap">
         <div class="card-header"><div class="card-title">Credit Utilization</div></div>
-        <div class="card-body"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;" id="credit-bars"></div></div>
+        <div class="card-body"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;" id="credit-bars"></div></div>
       </div>
       <div class="card section-gap" id="cfo-brief-card">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
@@ -910,12 +910,14 @@ async function loadOverview() {
     'LOC 5064':               { used: snap.loc_5064,             limit: 75000 },
     'Cap One – Restoration':  { used: snap.cap_one_restoration,  limit: 38000 },
   };
+  // Four lines (dates before LOC 3705 was paid off) sit in a 2x2 grid; three fill one row
+  document.getElementById('credit-bars').style.gridTemplateColumns = Object.keys(limits).length === 4 ? 'repeat(2,1fr)' : 'repeat(auto-fit,minmax(320px,1fr))';
   document.getElementById('credit-bars').innerHTML = Object.entries(limits)
     .map(([name, {used, limit}]) => {
       const pct   = used && limit ? Math.min(100, (used/limit)*100) : 0;
       const color = pct > 80 ? '#9B2335' : pct > 60 ? '#92580A' : '#2D6A4F';
       return `<div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px;white-space:nowrap;">
           <span style="font-size:11px;color:var(--text-2)">${name}</span>
           <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-2)">${fmt(used)} / ${fmt(limit)}</span>
         </div>
