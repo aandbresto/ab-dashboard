@@ -1462,7 +1462,11 @@ const BUSINESS_EXPENSES = [
   { description:'Shell',                          amount:2500,    dayOfMonth:13, division:'restoration', category:'Gas' },
 ];
 
-function getUpcomingExpenses(withinDays, division) {
+// Expenses already charged to a card ('description|date'). The Debt Paydown card skips these so they aren't counted twice.
+const CARD_CHARGED = ['Albi|2027-01-01'];
+
+// forPaydown = true (Debt Paydown card only): leave out transfers between the two divisions and items already charged to a card.
+function getUpcomingExpenses(withinDays, division, forPaydown) {
   const today  = new Date(); today.setHours(0,0,0,0);
   const cutoff = new Date(today); cutoff.setDate(cutoff.getDate() + withinDays);
   const results = [];
@@ -1471,6 +1475,7 @@ function getUpcomingExpenses(withinDays, division) {
     for (let mo = 0; mo <= 2; mo++) {
       const d = new Date(today.getFullYear(), today.getMonth()+mo, exp.dayOfMonth);
       if (d >= today && d <= cutoff) {
+        if (forPaydown && (exp.category === 'Shared Expenses' || CARD_CHARGED.includes(exp.description+'|'+d.toISOString().slice(0,10)))) continue;
         results.push({ description:exp.description, amount:exp.amount, category:exp.category,
           date:d.toISOString().slice(0,10), days:Math.round((d-today)/86400000) });
       }
@@ -1488,7 +1493,10 @@ const PAYROLL_SCHEDULES = [
 
 // Payrolls already paid / out of the bank balances ('division|date') — skipped so they aren't counted as upcoming obligations.
 // Add an entry when a payroll goes out ahead of its pay date; old entries can be left or removed.
-const PAID_PAYROLLS = ['restoration|2026-12-18'];
+const PAID_PAYROLLS = ['restoration|2026-12-18', 'restoration|2027-01-01'];
+
+// Actual payroll amounts once known ('division|date' -> amount). Used instead of the schedule estimate below.
+const PAYROLL_AMOUNTS = { 'restoration|2027-01-15': 16995.21 };
 
 function getUpcomingPayrolls(withinDays) {
   const today  = new Date(); today.setHours(0,0,0,0);
@@ -1498,7 +1506,7 @@ function getUpcomingPayrolls(withinDays) {
     let next = new Date(p.lastPaid+'T00:00:00');
     next.setDate(next.getDate()+14);
     while (next <= cutoff) {
-      if (next >= today && !PAID_PAYROLLS.includes(p.division+'|'+next.toISOString().slice(0,10))) upcoming.push({ label:p.label, division:p.division, date:next.toISOString().slice(0,10), days:Math.round((next-today)/86400000), estAmount:p.estAmount });
+      if (next >= today && !PAID_PAYROLLS.includes(p.division+'|'+next.toISOString().slice(0,10))) upcoming.push({ label:p.label, division:p.division, date:next.toISOString().slice(0,10), days:Math.round((next-today)/86400000), estAmount:(PAYROLL_AMOUNTS[p.division+'|'+next.toISOString().slice(0,10)] ?? p.estAmount) });
       next = new Date(next); next.setDate(next.getDate()+14);
     }
   }
@@ -1660,14 +1668,14 @@ function buildDebtRecommendation(snap) {
   const imprPayroll  = payrollNextWindow.filter(p => p.division === 'improvement').reduce((s,p) => s + p.estAmount, 0);
   const adminPayroll = payrollNextWindow.filter(p => p.division === 'admin').reduce((s,p) => s + p.estAmount, 0);
   const restPayroll  = payrollNextWindow.filter(p => p.division === 'restoration').reduce((s,p) => s + p.estAmount, 0);
-  // Admin payroll split 50/50 between divisions
-  const imprPayrollTotal = imprPayroll + adminPayroll;
-  const restPayrollTotal = restPayroll;
+  // Admin payroll is shared 25% Improvement / 75% Restoration (same split as the Cash Flow tab)
+  const imprPayrollTotal = imprPayroll + adminPayroll * 0.25;
+  const restPayrollTotal = restPayroll + adminPayroll * 0.75;
 
   // ── Business expenses due within 14 days per division ─────────────────────
-  const bizNextWindow = getUpcomingExpenses(LOOKAHEAD_DAYS, 'improvement');
+  const bizNextWindow = getUpcomingExpenses(LOOKAHEAD_DAYS, 'improvement', true);
   const imprBizTotal = bizNextWindow.reduce((s,e) => s + (e.amount||0), 0);
-  const restBizTotal = getUpcomingExpenses(LOOKAHEAD_DAYS, 'restoration').reduce((s,e) => s + (e.amount||0), 0);
+  const restBizTotal = getUpcomingExpenses(LOOKAHEAD_DAYS, 'restoration', true).reduce((s,e) => s + (e.amount||0), 0);
 
   // ── AP due within 7 days — need from Supabase (already loaded in snap context)
   // We'll use the AP data from the current date's ap_items
